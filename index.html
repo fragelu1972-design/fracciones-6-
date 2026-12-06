@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Fracciones y Operaciones - 6.º de Primaria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      margin: 0 2px;
+      font-weight: 700;
+    }
+    .frac .top {
+      border-bottom: 2px solid currentColor;
+      padding: 0 3px 1px 3px;
+    }
+    .frac .bottom {
+      padding: 1px 3px 0 3px;
+    }
+    .disabled-options {
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 flex flex-col h-[100dvh] overflow-hidden select-none">
+
+  <!-- CABECERA COMPACTA -->
+  <header class="bg-teal-700 text-white px-3 py-2 sm:px-5 sm:py-2.5 shadow-md shrink-0">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">Fracciones y Operaciones · 6.º</h1>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="toggleSound()" id="sound-btn" class="px-2 py-1 bg-teal-800 hover:bg-teal-900 rounded text-[11px] sm:text-xs font-semibold transition">
+          🔊 ON
+        </button>
+        <nav class="flex gap-1 bg-teal-800 p-0.5 sm:p-1 rounded-lg">
+          <button id="btn-learn" onclick="switchTab('learn')" class="px-2.5 py-1 rounded-md font-semibold bg-white text-teal-800 shadow text-xs sm:text-sm">
+            Aprender
+          </button>
+          <button id="btn-lab" onclick="switchTab('lab')" class="px-2.5 py-1 rounded-md font-semibold text-white hover:bg-teal-700 transition text-xs sm:text-sm">
+            Lab
+          </button>
+          <button id="btn-practice" onclick="switchTab('practice')" class="px-2.5 py-1 rounded-md font-semibold text-white hover:bg-teal-700 transition text-xs sm:text-sm">
+            Reto (20)
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL SIN SCROLL -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-2.5 sm:p-4 flex flex-col min-h-0 overflow-hidden">
+
+    <!-- PESTAÑA 1: APRENDER (PAGINADA POR FICHAS PARA EVITAR SCROLL) -->
+    <section id="tab-learn" class="flex-1 flex flex-col min-h-0 justify-between gap-2">
+      
+      <!-- Selector rápido de tema -->
+      <div class="grid grid-cols-5 gap-1 sm:gap-2 shrink-0">
+        <button onclick="showLearnSlide(0)" id="l-tab-0" class="py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-teal-700 text-white shadow">1. Unidad</button>
+        <button onclick="showLearnSlide(1)" id="l-tab-1" class="py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">2. Cantidad</button>
+        <button onclick="showLearnSlide(2)" id="l-tab-2" class="py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">3. Equiv.</button>
+        <button onclick="showLearnSlide(3)" id="l-tab-3" class="py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">4. Comparar</button>
+        <button onclick="showLearnSlide(4)" id="l-tab-4" class="py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200">5. Operar</button>
+      </div>
+
+      <!-- Ficha 1 -->
+      <div id="learn-slide-0" class="flex-1 bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-slate-200 flex flex-col justify-center gap-3 min-h-0">
+        <h2 class="text-base sm:text-xl font-bold text-teal-700 border-b pb-1.5">1. Las fracciones y la unidad</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 items-center">
+          <div class="bg-teal-50 p-3 sm:p-4 rounded-xl border border-teal-200 flex flex-col items-center gap-2">
+            <div class="text-2xl sm:text-3xl flex items-center gap-2 text-teal-900">
+              <span class="frac"><span class="top text-rose-600">3</span><span class="bottom text-indigo-700">4</span></span>
+              <span class="text-sm sm:text-base font-semibold">= 3 : 4 = 0,75</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-700 text-center">
+              <strong class="text-rose-600">Numerador (3):</strong> partes tomadas · <strong class="text-indigo-700">Denominador (4):</strong> partes totales
+            </p>
+            <div id="unit-bars" class="flex justify-center gap-1.5"></div>
+          </div>
+          <div class="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-teal-700">Propia (< 1):</strong> Numerador menor que denominador (3/4).
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-teal-700">Unidad (= 1):</strong> Numerador igual que denominador (4/4 = 1).
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-teal-700">Impropia (> 1) y mixto:</strong> Numerador mayor (5/4 = 1 y 1/4).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ficha 2 -->
+      <div id="learn-slide-1" class="hidden flex-1 bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-slate-200 flex flex-col justify-center gap-4 min-h-0">
+        <h2 class="text-base sm:text-xl font-bold text-teal-700 border-b pb-1.5">2. Fracción de una cantidad</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Dividimos la cantidad entre el denominador y multiplicamos el resultado por el numerador.
+        </p>
+        <div class="bg-amber-50 p-4 rounded-xl border border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-sm sm:text-lg font-bold text-amber-950 flex items-center gap-2">
+            <span class="frac"><span class="top">3</span><span class="bottom">5</span></span>
+            <span>de 10 = (10 : 5) x 3 = 6</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="qty-demo" onchange="updateQtyDemo(this.value)" class="p-1.5 sm:p-2 rounded-lg border border-amber-300 bg-white text-xs sm:text-sm font-bold">
+              <option value="10">3/5 de 10</option>
+              <option value="20">3/5 de 20</option>
+              <option value="60">3/4 de 60</option>
+            </select>
+            <span id="qty-result" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-extrabold text-xs sm:text-sm">= 6</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ficha 3 -->
+      <div id="learn-slide-2" class="hidden flex-1 bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-slate-200 flex flex-col justify-center gap-3 min-h-0">
+        <h2 class="text-base sm:text-xl font-bold text-indigo-700 border-b pb-1.5">3. Fracciones equivalentes</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Representan la misma parte de la unidad. Al multiplicar en cruz dan el mismo resultado:
+        </p>
+        <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200 text-xs sm:text-sm space-y-2">
+          <p class="font-bold text-indigo-900">3/4 y 6/8 son equivalentes porque 3 x 8 = 24 y 4 x 6 = 24.</p>
+          <p><strong>Amplificación:</strong> multiplicar numerador y denominador por el mismo número.</p>
+          <p><strong>Simplificación:</strong> dividir ambos términos por un mismo número hasta llegar a la <strong>fracción irreducible</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Ficha 4 -->
+      <div id="learn-slide-3" class="hidden flex-1 bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-slate-200 flex flex-col justify-center gap-3 min-h-0">
+        <h2 class="text-base sm:text-xl font-bold text-indigo-700 border-b pb-1.5">4. Comparación de fracciones</h2>
+        <div class="space-y-2.5 text-xs sm:text-sm">
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong>Mismo denominador:</strong> mayor la de <strong>mayor numerador</strong> (4/5 > 2/5).
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong>Mismo numerador:</strong> mayor la de <strong>menor denominador</strong> (3/5 > 3/10).
+          </div>
+          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong>Distinto numerador y denominador:</strong> reducimos a común denominador o multiplicamos en cruz.
+          </div>
+        </div>
+      </div>
+
+      <!-- Ficha 5 -->
+      <div id="learn-slide-4" class="hidden flex-1 bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-slate-200 flex flex-col justify-center gap-2 min-h-0">
+        <h2 class="text-base sm:text-xl font-bold text-teal-700 border-b pb-1">5. Operaciones con fracciones</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+          <div class="p-2.5 sm:p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong class="text-teal-800 block">Suma y resta:</strong>
+            Igual denominador: operamos numeradores. Distinto: reducimos a común denominador.
+          </div>
+          <div class="p-2.5 sm:p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong class="text-teal-800 block">Multiplicación:</strong>
+            Numerador x numerador y denominador x denominador (2/5 x 4/3 = 8/15).
+          </div>
+          <div class="p-2.5 sm:p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong class="text-teal-800 block">División:</strong>
+            Multiplicamos en cruz. Dos fracciones son inversas si su producto es 1 (2/3 x 3/2 = 1).
+          </div>
+          <div class="p-2.5 sm:p-3 rounded-lg bg-slate-50 border border-slate-200">
+            <strong class="text-teal-800 block">Deporte y clase:</strong>
+            Usamos fracciones para representar partes de la clase y productos de fracciones.
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación inferior de fichas -->
+      <div class="flex justify-between items-center shrink-0">
+        <button onclick="prevLearnSlide()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-700">← Anterior</button>
+        <span id="learn-counter" class="text-xs font-bold text-slate-500">Ficha 1 de 5</span>
+        <button onclick="nextLearnSlide()" class="px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold">Siguiente →</button>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: LABORATORIO INTERACTIVO COMPACTO -->
+    <section id="tab-lab" class="hidden flex-1 bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-slate-200 flex flex-col justify-between min-h-0">
+      <div>
+        <h2 class="text-base sm:text-xl font-bold text-teal-700">Explorador visual de fracciones</h2>
+        <p class="text-xs text-slate-500">Mueve los controles para ver su valor decimal, tipo y bloques.</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 my-2">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <label class="text-xs font-bold text-slate-600 uppercase block mb-1">Numerador: <span id="lab-num-val" class="text-teal-700 text-sm">3</span></label>
+          <input type="range" id="lab-num" min="1" max="10" value="3" class="w-full accent-teal-700" oninput="updateLab()">
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <label class="text-xs font-bold text-slate-600 uppercase block mb-1">Denominador: <span id="lab-den-val" class="text-teal-700 text-sm">4</span></label>
+          <input type="range" id="lab-den" min="2" max="10" value="4" class="w-full accent-teal-700" oninput="updateLab()">
+        </div>
+      </div>
+
+      <div id="lab-summary" class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-center"></div>
+
+      <div id="lab-visual" class="flex-1 flex flex-wrap items-center justify-center gap-2 sm:gap-3 min-h-0 overflow-hidden py-1"></div>
+    </section>
+
+    <!-- PESTAÑA 3: RETOS (100 EJERCICIOS POR RETO · 20 POR RONDA) -->
+    <section id="tab-practice" class="hidden flex-1 flex flex-col justify-center min-h-0">
+
+      <!-- Pantalla de selección de reto -->
+      <div id="practice-controls" class="bg-white p-5 sm:p-7 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center gap-4 max-w-xl mx-auto w-full">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-teal-800 mb-1">Selecciona un reto de práctica</h2>
+          <p class="text-xs text-slate-500">Cada reto dispone de 100 ejercicios y extrae 20 tareas distintas por ronda.</p>
+        </div>
+        <div>
+          <select id="category-filter" onchange="updatePoolInfo()" class="w-full p-2.5 border rounded-lg bg-slate-50 font-semibold text-slate-700 text-xs sm:text-sm">
+            <option value="1">Reto 1: Fracciones, decimales y mixtos (100)</option>
+            <option value="2">Reto 2: Fracción de una cantidad (100)</option>
+            <option value="3">Reto 3: Equivalentes y comparación (100)</option>
+            <option value="4">Reto 4: Suma, resta, multiplicación y división (100)</option>
+            <option value="5">Reto 5: Problemas y situaciones de clase (100)</option>
+          </select>
+          <p id="pool-status" class="text-xs text-teal-700 font-semibold mt-1.5">Disponibles en el banco actual: 100 de 100</p>
+        </div>
+        <button onclick="startChallenge()" class="w-full py-3 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold shadow transition text-sm sm:text-base">
+          Iniciar ronda de 20 tareas
+        </button>
+      </div>
+
+      <!-- Tarjeta de tarea activa -->
+      <div id="quiz-card" class="hidden flex-1 bg-white rounded-xl shadow-sm p-3.5 sm:p-6 border border-slate-200 flex flex-col justify-between min-h-0">
+        
+        <!-- Cabecera de progreso -->
+        <div class="flex justify-between items-center gap-2 border-b pb-2 shrink-0">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="q-progress" class="px-2.5 py-0.5 bg-teal-100 text-teal-800 text-[11px] sm:text-xs font-bold rounded-full shrink-0">1 / 20</span>
+            <span id="q-category" class="text-[11px] sm:text-xs font-bold text-slate-400 uppercase truncate">Reto</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div id="streak-badge" class="hidden px-2 py-0.5 bg-amber-100 text-amber-800 text-[11px] font-black rounded-full">
+              🔥 <span id="streak-count">0</span>
+            </div>
+            <span id="live-score" class="text-sm sm:text-lg font-black text-teal-700">0 / 0</span>
+          </div>
+        </div>
+
+        <!-- Enunciado y pista -->
+        <div class="my-auto py-1">
+          <h2 id="q-title" class="text-sm sm:text-lg font-bold text-slate-800 mb-2 leading-snug">Cargando...</h2>
+          <div>
+            <button onclick="showHint()" id="hint-btn" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded text-[11px] sm:text-xs font-semibold transition">
+              💡 Ver pista
+            </button>
+            <div id="hint-box" class="hidden p-2 bg-amber-50 border border-amber-200 rounded text-amber-950 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Opciones 2x2 adaptables -->
+        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 my-1"></div>
+
+        <!-- Pie con retroalimentación y botón siguiente -->
+        <div class="pt-2 border-t flex items-center justify-between gap-2 shrink-0 min-h-[44px]">
+          <div id="q-feedback" class="hidden text-xs sm:text-sm font-semibold truncate flex-1"></div>
+          <button onclick="exitChallenge()" class="px-2.5 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-600">Salir</button>
+          <button onclick="nextQuestion()" id="next-btn" class="hidden px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-bold text-xs sm:text-sm shadow shrink-0">
+            Siguiente →
+          </button>
+        </div>
+      </div>
+
+      <!-- Pantalla de resultados -->
+      <div id="results-card" class="hidden bg-white rounded-xl shadow-sm p-6 sm:p-8 border border-slate-200 text-center space-y-4 max-w-lg mx-auto w-full">
+        <div id="result-medal" class="text-3xl sm:text-4xl font-black text-amber-500">MEDALLA DE ORO</div>
+        <h2 id="result-title" class="text-xl sm:text-2xl font-black text-slate-800">¡Ronda completada!</h2>
+        <p id="result-desc" class="text-sm text-slate-600"></p>
+        <div class="flex justify-center gap-3 pt-2">
+          <button onclick="exitChallenge()" class="px-4 py-2.5 bg-slate-200 text-slate-700 rounded-xl font-bold text-xs sm:text-sm">Cambiar reto</button>
+          <button onclick="startChallenge()" class="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow">
+            Otras 20 tareas
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    function uniqueOptions(correct, candidates) {
+      const set = new Set([correct]);
+      for (const c of candidates) {
+        if (set.size >= 4) break;
+        if (c && !set.has(c)) set.add(c);
+      }
+      const numVal = Number(correct.replace(',', '.'));
+      let offset = 1;
+      while (set.size < 4) {
+        let filler;
+        if (!Number.isNaN(numVal) && correct.trim() !== '') {
+          const cand = numVal + offset;
+          filler = correct.includes(',') ? String(cand).replace('.', ',') : String(cand);
+        } else if (correct.includes('/')) {
+          const parts = correct.split('/');
+          const n = parseInt(parts[0], 10) || 1;
+          const d = parseInt(parts[1], 10) || 2;
+          filler = `${n + offset}/${d}`;
+        } else {
+          filler = `Opción ${set.size + 1}`;
+        }
+        if (!set.has(filler)) set.add(filler);
+        offset++;
+      }
+      return Array.from(set).sort(() => Math.random() - 0.5);
+    }
+
+    const banksByChallenge = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+
+    // RETO 1: 100 ejercicios
+    for (let i = 0; i < 100; i++) {
+      const mode = i % 4;
+      if (mode === 0) {
+        const dens = [2, 4, 5, 10];
+        const d = dens[i % dens.length];
+        const n = (i % (d - 1)) + 1;
+        const decStr = (n / d).toFixed(2).replace('.', ',').replace(/,00$/, ',0').replace(/0$/, '');
+        const cleanDec = decStr.endsWith(',') ? decStr + '0' : decStr;
+        const alt1 = ((n + 1) / d).toFixed(2).replace('.', ',').replace(/0$/, '');
+        const alt2 = `${n},${d}`;
+        const alt3 = (1 / d).toFixed(2).replace('.', ',').replace(/0$/, '');
+        banksByChallenge[1].push({
+          catName: "Reto 1 · Decimal",
+          title: `¿Cuál es el valor decimal de la fracción ${n}/${d}?`,
+          options: uniqueOptions(cleanDec, [alt1, alt2, alt3]),
+          correct: cleanDec,
+          hint: `Divide el numerador (${n}) entre el denominador (${d}).`
+        });
+      } else if (mode === 1) {
+        const d = (i % 6) + 3;
+        const whole = (i % 3) + 1;
+        const rem = (i % (d - 1)) + 1;
+        const impNum = whole * d + rem;
+        const correct = `${whole} unidad${whole > 1 ? 'es' : ''} y ${rem}/${d}`;
+        banksByChallenge[1].push({
+          catName: "Reto 1 · Mixtos",
+          title: `Expresa la fracción impropia ${impNum}/${d} como número mixto:`,
+          options: uniqueOptions(correct, [
+            `${whole + 1} unidades y ${rem}/${d}`,
+            `${whole} unidad${whole > 1 ? 'es' : ''} y ${d - rem}/${d}`,
+            `${rem} unidades y ${whole}/${d}`
+          ]),
+          correct,
+          hint: `Divide ${impNum} entre ${d}: cociente ${whole} y resto ${rem}.`
+        });
+      } else if (mode === 2) {
+        const d = (i % 7) + 3;
+        const isPropia = i % 3 !== 0;
+        const n = isPropia ? Math.max(1, (i % (d - 1)) + 1) : d + ((i % 3) + 1);
+        const correct = isPropia ? "Fracción propia (< 1)" : "Fracción impropia (> 1)";
+        banksByChallenge[1].push({
+          catName: "Reto 1 · Tipos",
+          title: `¿Cómo se clasifica la fracción ${n}/${d} respecto a la unidad?`,
+          options: uniqueOptions(correct, ["Fracción propia (< 1)", "Fracción impropia (> 1)", "Fracción unidad (= 1)"]),
+          correct,
+          hint: "Compara el numerador con el denominador."
+        });
+      } else {
+        const d = (i % 8) + 2;
+        const n = (i % (d - 1)) + 1;
+        const correct = `${n}/${d}`;
+        banksByChallenge[1].push({
+          catName: "Reto 1 · Lectura",
+          title: `Tomamos ${n} partes iguales de una unidad dividida en ${d} partes. ¿Qué fracción es?`,
+          options: uniqueOptions(correct, [`${d}/${n}`, `${n}/${n + d}`, `${n + d}/${d}`]),
+          correct,
+          hint: `Numerador arriba (${n}) y denominador abajo (${d}).`
+        });
+      }
+    }
+
+    // RETO 2: 100 ejercicios
+    for (let i = 0; i < 100; i++) {
+      const dens = [2, 3, 4, 5, 6, 8, 10];
+      const d = dens[i % dens.length];
+      const num = (i % (d - 1)) + 1;
+      const groupSize = (i % 8) + 2;
+      const totalQty = d * groupSize;
+      const ans = groupSize * num;
+      banksByChallenge[2].push({
+        catName: "Reto 2 · Cantidad",
+        title: `Calcula ${num}/${d} de ${totalQty}:`,
+        options: uniqueOptions(String(ans), [String(groupSize), String(totalQty - ans), String(ans + groupSize)]),
+        correct: String(ans),
+        hint: `Divide ${totalQty} entre ${d} (${groupSize}) y multiplica por ${num}.`
+      });
+    }
+
+    // RETO 3: 100 ejercicios
+    for (let i = 0; i < 100; i++) {
+      if (i % 2 === 0) {
+        const baseN = ((i % 4) + 1);
+        const baseD = baseN + ((i % 3) + 2);
+        const k = (i % 4) + 2;
+        const eqN = baseN * k;
+        const eqD = baseD * k;
+        const isEq = (i % 3) !== 0;
+        const ans = isEq ? "Sí, son equivalentes" : "No, no son equivalentes";
+        const shownN = isEq ? eqN : eqN + 1;
+        banksByChallenge[3].push({
+          catName: "Reto 3 · Equivalencia",
+          title: `Comprueba en cruz si ${baseN}/${baseD} y ${shownN}/${eqD} son equivalentes:`,
+          options: uniqueOptions(ans, ["Sí, son equivalentes", "No, no son equivalentes", "Solo si se suman"]),
+          correct: ans,
+          hint: `Multiplica ${baseN} x ${eqD} y compáralo con ${baseD} x ${shownN}.`
+        });
+      } else {
+        const d = (i % 6) + 5;
+        const n1 = (i % 3) + 2;
+        const n2 = n1 + 2;
+        const greater = `${n2}/${d}`;
+        banksByChallenge[3].push({
+          catName: "Reto 3 · Comparar",
+          title: `¿Cuál es mayor: ${n1}/${d} o ${n2}/${d}?`,
+          options: uniqueOptions(greater, [`${n1}/${d}`, "Son iguales", "No se sabe"]),
+          correct: greater,
+          hint: "A igual denominador, es mayor la que tiene mayor numerador."
+        });
+      }
+    }
+
+    // RETO 4: 100 ejercicios
+    for (let i = 0; i < 100; i++) {
+      const opType = i % 4;
+      if (opType === 0) {
+        const d = (i % 7) + 4;
+        const a = (i % (d - 2)) + 1;
+        const b = (i % 2) + 1;
+        const ans = `${a + b}/${d}`;
+        banksByChallenge[4].push({
+          catName: "Reto 4 · Suma",
+          title: `Calcula: ${a}/${d} + ${b}/${d}`,
+          options: uniqueOptions(ans, [`${a + b}/${d * 2}`, `${Math.max(1, a - b)}/${d}`, `${a + b + 1}/${d}`]),
+          correct: ans,
+          hint: "Suma los numeradores y deja el mismo denominador."
+        });
+      } else if (opType === 1) {
+        const d = (i % 6) + 5;
+        const a = (i % 3) + 3;
+        const b = (i % 2) + 1;
+        const ans = `${a - b}/${d}`;
+        banksByChallenge[4].push({
+          catName: "Reto 4 · Resta",
+          title: `Calcula: ${a}/${d} - ${b}/${d}`,
+          options: uniqueOptions(ans, [`${a + b}/${d}`, `${a - b}/${d * 2}`, `${a}/${d}`]),
+          correct: ans,
+          hint: "Resta los numeradores y conserva el denominador."
+        });
+      } else if (opType === 2) {
+        const n1 = (i % 4) + 1, d1 = (i % 4) + 2;
+        const n2 = (i % 3) + 1, d2 = (i % 4) + 3;
+        const ans = `${n1 * n2}/${d1 * d2}`;
+        banksByChallenge[4].push({
+          catName: "Reto 4 · Multiplicar",
+          title: `Multiplica: (${n1}/${d1}) x (${n2}/${d2})`,
+          options: uniqueOptions(ans, [`${n1 + n2}/${d1 + d2}`, `${n1 * d2}/${d1 * n2}`, `${n1 * n2}/${d1}`]),
+          correct: ans,
+          hint: "Multiplica numerador x numerador y denominador x denominador."
+        });
+      } else {
+        const n1 = (i % 4) + 2, d1 = (i % 3) + 2;
+        const n2 = (i % 2) + 1, d2 = (i % 3) + 2;
+        const ans = `${n1 * d2}/${d1 * n2}`;
+        banksByChallenge[4].push({
+          catName: "Reto 4 · Dividir",
+          title: `Divide en cruz: (${n1}/${d1}) : (${n2}/${d2})`,
+          options: uniqueOptions(ans, [`${n1 * n2}/${d1 * d2}`, `${n1 + n2}/${d1 + d2}`, `${d1 * n2}/${n1 * d2}`]),
+          correct: ans,
+          hint: `Multiplica ${n1} x ${d2} arriba y ${d1} x ${n2} abajo.`
+        });
+      }
+    }
+
+    // RETO 5: 100 ejercicios
+    const storyTemplates = [
+      {
+        title: (x) => `Un patio de ${x * x} baldosas tiene limpias 1/${x} de ellas. ¿Cuántas baldosas limpias hay?`,
+        ans: (x) => String(x),
+        hint: (x) => `Calcula 1/${x} de ${x * x}.`
+      },
+      {
+        title: (x) => `En una clase de ${x * 4} estudiantes, 3/4 practican deporte. ¿Cuántos practican deporte?`,
+        ans: (x) => String(x * 3),
+        hint: (x) => `Divide ${x * 4} entre 4 y multiplica por 3.`
+      },
+      {
+        title: (x) => `Se reparten ${x} litros de agua en botellas de 1/2 litro. ¿Cuántas botellas se llenan?`,
+        ans: (x) => String(x * 2),
+        hint: (x) => `En cada litro caben 2 botellas de medio litro.`
+      },
+      {
+        title: (x) => `De una cinta de ${x * 5} metros se cortan 2/5. ¿Cuántos metros se han cortado?`,
+        ans: (x) => String(x * 2),
+        hint: (x) => `1/5 de ${x * 5} m es ${x} m; multiplica por 2.`
+      }
+    ];
+    for (let i = 0; i < 100; i++) {
+      const tmpl = storyTemplates[i % storyTemplates.length];
+      const x = (i % 6) + 2;
+      const ans = tmpl.ans(x);
+      banksByChallenge[5].push({
+        catName: "Reto 5 · Problema",
+        title: tmpl.title(x),
+        options: uniqueOptions(ans, [String(Number(ans) + 2), String(Math.max(1, Number(ans) - 1)), String(x * 5)]),
+        correct: ans,
+        hint: tmpl.hint(x)
+      });
+    }
+
+    const remainingPools = {
+      1: [...banksByChallenge[1]],
+      2: [...banksByChallenge[2]],
+      3: [...banksByChallenge[3]],
+      4: [...banksByChallenge[4]],
+      5: [...banksByChallenge[5]]
+    };
+
+    let soundOn = true;
+    let challengeQuestions = [];
+    let currentIndex = 0;
+    let currentScore = 0;
+    let streak = 0;
+    let learnSlide = 0;
+
+    function showLearnSlide(idx) {
+      learnSlide = idx;
+      for (let i = 0; i < 5; i++) {
+        document.getElementById(`learn-slide-${i}`).classList.toggle('hidden', i !== idx);
+        const btn = document.getElementById(`l-tab-${i}`);
+        btn.className = i === idx
+          ? "py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-teal-700 text-white shadow"
+          : "py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold bg-white text-slate-600 border border-slate-200";
+      }
+      document.getElementById('learn-counter').innerText = `Ficha ${idx + 1} de 5`;
+    }
+
+    function prevLearnSlide() {
+      showLearnSlide((learnSlide + 4) % 5);
+    }
+
+    function nextLearnSlide() {
+      showLearnSlide((learnSlide + 1) % 5);
+    }
+
+    function updatePoolInfo() {
+      const cat = Number(document.getElementById('category-filter').value);
+      const rem = remainingPools[cat].length;
+      document.getElementById('pool-status').innerText = `Disponibles en el banco actual: ${rem} de 100`;
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-btn').innerText = soundOn ? "🔊 ON" : "🔇 OFF";
+    }
+
+    function playSound(type) {
+      if (!soundOn) return;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.setValueAtTime(type === 'correct' ? 520 : 190, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(type === 'correct' ? 780 : 110, ctx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.2);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-learn').classList.toggle('hidden', tab !== 'learn');
+      document.getElementById('tab-lab').classList.toggle('hidden', tab !== 'lab');
+      document.getElementById('tab-practice').classList.toggle('hidden', tab !== 'practice');
+
+      const activeCls = "px-2.5 py-1 rounded-md font-semibold bg-white text-teal-800 shadow text-xs sm:text-sm";
+      const inactiveCls = "px-2.5 py-1 rounded-md font-semibold text-white hover:bg-teal-700 transition text-xs sm:text-sm";
+
+      document.getElementById('btn-learn').className = tab === 'learn' ? activeCls : inactiveCls;
+      document.getElementById('btn-lab').className = tab === 'lab' ? activeCls : inactiveCls;
+      document.getElementById('btn-practice').className = tab === 'practice' ? activeCls : inactiveCls;
+    }
+
+    function renderUnitBars() {
+      const container = document.getElementById('unit-bars');
+      container.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const filled = i < 3;
+        container.innerHTML += `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded border-2 ${filled ? 'bg-teal-500 border-teal-700' : 'bg-white border-teal-400'}"></div>`;
+      }
+    }
+
+    function updateQtyDemo(val) {
+      const res = document.getElementById('qty-result');
+      if (val === '10') res.innerText = "= 6";
+      if (val === '20') res.innerText = "= 12";
+      if (val === '60') res.innerText = "= 45";
+    }
+
+    function updateLab() {
+      const n = parseInt(document.getElementById('lab-num').value, 10);
+      const d = parseInt(document.getElementById('lab-den').value, 10);
+      document.getElementById('lab-num-val').innerText = n;
+      document.getElementById('lab-den-val').innerText = d;
+
+      const dec = (n / d).toFixed(2).replace('.', ',');
+      let tipo = "Fracción propia (< 1)";
+      if (n === d) tipo = "Fracción unidad (= 1)";
+      else if (n > d) tipo = "Fracción impropia (> 1)";
+
+      document.getElementById('lab-summary').innerHTML = `
+        <div class="text-xl sm:text-2xl font-extrabold text-teal-900">${n}/${d} = ${dec}</div>
+        <div class="text-xs sm:text-sm font-semibold text-teal-700">${tipo}</div>
+      `;
+
+      const visual = document.getElementById('lab-visual');
+      visual.innerHTML = '';
+      const wholeUnits = Math.max(1, Math.ceil(n / d));
+      let remaining = n;
+
+      for (let u = 0; u < wholeUnits; u++) {
+        const bar = document.createElement('div');
+        bar.className = "flex gap-1 p-1.5 bg-slate-100 rounded-lg border border-slate-300";
+        for (let p = 0; p < d; p++) {
+          const isColored = remaining > 0;
+          if (isColored) remaining--;
+          bar.innerHTML += `<div class="w-4 h-6 sm:w-5 sm:h-7 rounded-sm border ${isColored ? 'bg-teal-500 border-teal-700' : 'bg-white border-slate-300'}"></div>`;
+        }
+        visual.appendChild(bar);
+      }
+    }
+
+    function startChallenge() {
+      const cat = Number(document.getElementById('category-filter').value);
+      const batch = [];
+
+      for (let k = 0; k < 20; k++) {
+        if (remainingPools[cat].length === 0) {
+          remainingPools[cat] = [...banksByChallenge[cat]];
+        }
+        const idx = (k % 2 === 0)
+          ? Math.floor(Math.random() * remainingPools[cat].length)
+          : (remainingPools[cat].length - 1);
+        const [picked] = remainingPools[cat].splice(idx, 1);
+        batch.push(picked);
+      }
+
+      challengeQuestions = batch.sort(() => Math.random() - 0.5);
+      currentIndex = 0;
+      currentScore = 0;
+      streak = 0;
+
+      updatePoolInfo();
+      document.getElementById('practice-controls').classList.add('hidden');
+      document.getElementById('results-card').classList.add('hidden');
+      document.getElementById('quiz-card').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function exitChallenge() {
+      document.getElementById('quiz-card').classList.add('hidden');
+      document.getElementById('results-card').classList.add('hidden');
+      document.getElementById('practice-controls').classList.remove('hidden');
+    }
+
+    function renderQuestion() {
+      const q = challengeQuestions[currentIndex];
+      document.getElementById('q-progress').innerText = `${currentIndex + 1} / ${challengeQuestions.length}`;
+      document.getElementById('q-category').innerText = q.catName;
+      document.getElementById('q-title').innerText = q.title;
+      document.getElementById('live-score').innerText = `${currentScore} / ${currentIndex}`;
+
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('hint-btn').classList.remove('hidden');
+      document.getElementById('q-feedback').classList.add('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+
+      const optsBox = document.getElementById('q-options');
+      optsBox.innerHTML = '';
+
+      const opts = [...q.options].sort(() => Math.random() - 0.5);
+      opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.innerText = opt;
+        btn.className = "p-2.5 sm:p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold transition bg-slate-50 border-slate-200 hover:border-teal-500 active:scale-[0.99]";
+        btn.onclick = () => selectOption(q, opt, btn);
+        optsBox.appendChild(btn);
+      });
+    }
+
+    function showHint() {
+      const q = challengeQuestions[currentIndex];
+      const box = document.getElementById('hint-box');
+      box.innerText = q.hint;
+      box.classList.remove('hidden');
+      document.getElementById('hint-btn').classList.add('hidden');
+    }
+
+    function selectOption(q, opt, selectedBtn) {
+      const buttons = document.getElementById('q-options').children;
+      for (const btn of buttons) {
+        btn.classList.add('disabled-options');
+        if (btn.innerText === q.correct) {
+          btn.className = "p-2.5 sm:p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold bg-emerald-100 border-emerald-500 text-emerald-950 disabled-options";
+        } else if (btn === selectedBtn) {
+          btn.className = "p-2.5 sm:p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold bg-rose-100 border-rose-500 text-rose-950 disabled-options";
+        } else {
+          btn.className = "p-2.5 sm:p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold bg-slate-50 border-slate-100 text-slate-400 opacity-60 disabled-options";
+        }
+      }
+
+      const isCorrect = opt === q.correct;
+      if (isCorrect) {
+        currentScore++;
+        streak++;
+        playSound('correct');
+      } else {
+        streak = 0;
+        playSound('error');
+      }
+
+      const streakBadge = document.getElementById('streak-badge');
+      if (streak >= 2) {
+        streakBadge.classList.remove('hidden');
+        document.getElementById('streak-count').innerText = streak;
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+
+      const fb = document.getElementById('q-feedback');
+      fb.classList.remove('hidden');
+      fb.className = `text-xs sm:text-sm font-bold truncate flex-1 ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`;
+      fb.innerText = isCorrect ? "¡Correcto!" : `Correcta: ${q.correct}`;
+
+      document.getElementById('live-score').innerText = `${currentScore} / ${currentIndex + 1}`;
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < challengeQuestions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('quiz-card').classList.add('hidden');
+      document.getElementById('results-card').classList.remove('hidden');
+      const total = challengeQuestions.length;
+      document.getElementById('result-desc').innerText = `Has acertado ${currentScore} de ${total} tareas.`;
+
+      const medal = document.getElementById('result-medal');
+      if (currentScore >= 18) {
+        medal.innerText = "MEDALLA DE ORO";
+        if (typeof confetti === 'function') confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 } });
+      } else if (currentScore >= 14) {
+        medal.innerText = "MEDALLA DE PLATA";
+      } else if (currentScore >= 10) {
+        medal.innerText = "MEDALLA DE BRONCE";
+      } else {
+        medal.innerText = "SIGUE PRACTICANDO";
+      }
+    }
+
+    renderUnitBars();
+    updateLab();
+    updatePoolInfo();
+  </script>
+</body>
+</html>
