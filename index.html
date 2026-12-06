@@ -236,7 +236,7 @@
       </div>
 
       <!-- Tarjeta de tarea activa -->
-      <div id="quiz-card" class="hidden flex-1 bg-white rounded-xl shadow-sm p-3.5 sm:p-6 border border-slate-200 flex flex-col justify-between min-h-0">
+      <div id="quiz-card" class="hidden flex-1 bg-white rounded-xl shadow-sm p-3.5 sm:p-5 border border-slate-200 flex flex-col justify-between min-h-0">
         
         <!-- Cabecera de progreso -->
         <div class="flex justify-between items-center gap-2 border-b pb-2 shrink-0">
@@ -254,9 +254,9 @@
 
         <!-- Enunciado y pista -->
         <div class="my-auto py-1">
-          <h2 id="q-title" class="text-sm sm:text-lg font-bold text-slate-800 mb-2 leading-snug">Cargando...</h2>
+          <h2 id="q-title" class="text-sm sm:text-lg font-bold text-slate-800 mb-1.5 leading-snug">Cargando...</h2>
           <div>
-            <button onclick="showHint()" id="hint-btn" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded text-[11px] sm:text-xs font-semibold transition">
+            <button onclick="showHint()" id="hint-btn" class="px-2.5 py-0.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded text-[11px] font-semibold transition">
               💡 Ver pista
             </button>
             <div id="hint-box" class="hidden p-2 bg-amber-50 border border-amber-200 rounded text-amber-950 text-xs"></div>
@@ -264,26 +264,41 @@
         </div>
 
         <!-- Opciones 2x2 adaptables -->
-        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 my-1"></div>
+        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-1"></div>
 
-        <!-- Pie con retroalimentación y botón siguiente -->
-        <div class="pt-2 border-t flex items-center justify-between gap-2 shrink-0 min-h-[44px]">
-          <div id="q-feedback" class="hidden text-xs sm:text-sm font-semibold truncate flex-1"></div>
-          <button onclick="exitChallenge()" class="px-2.5 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-600">Salir</button>
-          <button onclick="nextQuestion()" id="next-btn" class="hidden px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-bold text-xs sm:text-sm shadow shrink-0">
+        <!-- Pie con retroalimentación/explicación y botón siguiente -->
+        <div class="pt-2 border-t flex items-start justify-between gap-2 shrink-0 min-h-[46px]">
+          <div id="q-feedback" class="hidden text-[11px] sm:text-xs font-semibold leading-snug flex-1"></div>
+          <button onclick="exitChallenge()" class="px-2 py-1 text-xs font-semibold text-slate-400 hover:text-slate-600 shrink-0">Salir</button>
+          <button onclick="nextQuestion()" id="next-btn" class="hidden px-3.5 py-1.5 bg-teal-700 hover:bg-teal-800 text-white rounded-lg font-bold text-xs sm:text-sm shadow shrink-0">
             Siguiente →
           </button>
         </div>
       </div>
 
-      <!-- Pantalla de resultados -->
-      <div id="results-card" class="hidden bg-white rounded-xl shadow-sm p-6 sm:p-8 border border-slate-200 text-center space-y-4 max-w-lg mx-auto w-full">
-        <div id="result-medal" class="text-3xl sm:text-4xl font-black text-amber-500">MEDALLA DE ORO</div>
-        <h2 id="result-title" class="text-xl sm:text-2xl font-black text-slate-800">¡Ronda completada!</h2>
-        <p id="result-desc" class="text-sm text-slate-600"></p>
-        <div class="flex justify-center gap-3 pt-2">
-          <button onclick="exitChallenge()" class="px-4 py-2.5 bg-slate-200 text-slate-700 rounded-xl font-bold text-xs sm:text-sm">Cambiar reto</button>
-          <button onclick="startChallenge()" class="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow">
+      <!-- Pantalla de resultados con apoyo de actividades falladas -->
+      <div id="results-card" class="hidden flex-1 bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-slate-200 flex flex-col justify-between min-h-0">
+        <div class="text-center shrink-0">
+          <div id="result-medal" class="text-2xl sm:text-3xl font-black text-amber-500">MEDALLA DE ORO</div>
+          <h2 id="result-title" class="text-lg sm:text-xl font-black text-slate-800">¡Ronda completada!</h2>
+          <p id="result-desc" class="text-xs sm:text-sm text-slate-600"></p>
+        </div>
+
+        <!-- Repaso de actividades falladas (con scroll interno solo si hay fallos) -->
+        <div id="mistakes-panel" class="hidden flex-1 min-h-0 my-2 bg-rose-50/70 border border-rose-200 rounded-xl p-2.5 sm:p-3 flex flex-col">
+          <h3 class="text-xs font-extrabold text-rose-800 uppercase mb-1.5 shrink-0">
+            Apoyo · Actividades falladas para repasar (<span id="mistakes-count">0</span>)
+          </h3>
+          <div id="mistakes-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+
+        <div id="perfect-banner" class="hidden my-3 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-center text-emerald-900 text-xs sm:text-sm font-bold">
+          ¡Pleno absoluto! No has fallado ninguna actividad en esta ronda.
+        </div>
+
+        <div class="flex justify-center gap-3 pt-1 shrink-0">
+          <button onclick="exitChallenge()" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl font-bold text-xs sm:text-sm">Cambiar reto</button>
+          <button onclick="startChallenge()" class="px-5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow">
             Otras 20 tareas
           </button>
         </div>
@@ -340,7 +355,8 @@
           title: `¿Cuál es el valor decimal de la fracción ${n}/${d}?`,
           options: uniqueOptions(cleanDec, [alt1, alt2, alt3]),
           correct: cleanDec,
-          hint: `Divide el numerador (${n}) entre el denominador (${d}).`
+          hint: `Divide el numerador (${n}) entre el denominador (${d}).`,
+          explanation: `Al dividir ${n} : ${d} obtenemos ${cleanDec}.`
         });
       } else if (mode === 1) {
         const d = (i % 6) + 3;
@@ -357,7 +373,8 @@
             `${rem} unidades y ${whole}/${d}`
           ]),
           correct,
-          hint: `Divide ${impNum} entre ${d}: cociente ${whole} y resto ${rem}.`
+          hint: `Divide ${impNum} entre ${d}: cociente ${whole} y resto ${rem}.`,
+          explanation: `${impNum} : ${d} tiene cociente ${whole} (unidades completas) y resto ${rem} (${rem}/${d}).`
         });
       } else if (mode === 2) {
         const d = (i % 7) + 3;
@@ -369,7 +386,10 @@
           title: `¿Cómo se clasifica la fracción ${n}/${d} respecto a la unidad?`,
           options: uniqueOptions(correct, ["Fracción propia (< 1)", "Fracción impropia (> 1)", "Fracción unidad (= 1)"]),
           correct,
-          hint: "Compara el numerador con el denominador."
+          hint: "Compara el numerador con el denominador.",
+          explanation: isPropia
+            ? `Como ${n} < ${d}, la fracción es menor que 1 (propia).`
+            : `Como ${n} > ${d}, la fracción es mayor que 1 (impropia).`
         });
       } else {
         const d = (i % 8) + 2;
@@ -380,7 +400,8 @@
           title: `Tomamos ${n} partes iguales de una unidad dividida en ${d} partes. ¿Qué fracción es?`,
           options: uniqueOptions(correct, [`${d}/${n}`, `${n}/${n + d}`, `${n + d}/${d}`]),
           correct,
-          hint: `Numerador arriba (${n}) y denominador abajo (${d}).`
+          hint: `Numerador arriba (${n}) y denominador abajo (${d}).`,
+          explanation: `Tomamos ${n} (numerador) de ${d} partes iguales (denominador): ${n}/${d}.`
         });
       }
     }
@@ -398,7 +419,8 @@
         title: `Calcula ${num}/${d} de ${totalQty}:`,
         options: uniqueOptions(String(ans), [String(groupSize), String(totalQty - ans), String(ans + groupSize)]),
         correct: String(ans),
-        hint: `Divide ${totalQty} entre ${d} (${groupSize}) y multiplica por ${num}.`
+        hint: `Divide ${totalQty} entre ${d} (${groupSize}) y multiplica por ${num}.`,
+        explanation: `(${totalQty} : ${d}) x ${num} = ${groupSize} x ${num} = ${ans}.`
       });
     }
 
@@ -413,12 +435,15 @@
         const isEq = (i % 3) !== 0;
         const ans = isEq ? "Sí, son equivalentes" : "No, no son equivalentes";
         const shownN = isEq ? eqN : eqN + 1;
+        const p1 = baseN * eqD;
+        const p2 = baseD * shownN;
         banksByChallenge[3].push({
           catName: "Reto 3 · Equivalencia",
           title: `Comprueba en cruz si ${baseN}/${baseD} y ${shownN}/${eqD} son equivalentes:`,
           options: uniqueOptions(ans, ["Sí, son equivalentes", "No, no son equivalentes", "Solo si se suman"]),
           correct: ans,
-          hint: `Multiplica ${baseN} x ${eqD} y compáralo con ${baseD} x ${shownN}.`
+          hint: `Multiplica ${baseN} x ${eqD} y compáralo con ${baseD} x ${shownN}.`,
+          explanation: `En cruz: ${baseN} x ${eqD} = ${p1} y ${baseD} x ${shownN} = ${p2}. ${isEq ? 'Coinciden, luego son equivalentes.' : 'No coinciden, luego no lo son.'}`
         });
       } else {
         const d = (i % 6) + 5;
@@ -430,7 +455,8 @@
           title: `¿Cuál es mayor: ${n1}/${d} o ${n2}/${d}?`,
           options: uniqueOptions(greater, [`${n1}/${d}`, "Son iguales", "No se sabe"]),
           correct: greater,
-          hint: "A igual denominador, es mayor la que tiene mayor numerador."
+          hint: "A igual denominador, es mayor la que tiene mayor numerador.",
+          explanation: `Tienen igual denominador (${d}), y ${n2} > ${n1}, por tanto ${n2}/${d} es mayor.`
         });
       }
     }
@@ -448,7 +474,8 @@
           title: `Calcula: ${a}/${d} + ${b}/${d}`,
           options: uniqueOptions(ans, [`${a + b}/${d * 2}`, `${Math.max(1, a - b)}/${d}`, `${a + b + 1}/${d}`]),
           correct: ans,
-          hint: "Suma los numeradores y deja el mismo denominador."
+          hint: "Suma los numeradores y deja el mismo denominador.",
+          explanation: `Sumamos numeradores (${a} + ${b} = ${a + b}) y dejamos el denominador ${d}: ${ans}.`
         });
       } else if (opType === 1) {
         const d = (i % 6) + 5;
@@ -460,7 +487,8 @@
           title: `Calcula: ${a}/${d} - ${b}/${d}`,
           options: uniqueOptions(ans, [`${a + b}/${d}`, `${a - b}/${d * 2}`, `${a}/${d}`]),
           correct: ans,
-          hint: "Resta los numeradores y conserva el denominador."
+          hint: "Resta los numeradores y conserva el denominador.",
+          explanation: `Restamos numeradores (${a} - ${b} = ${a - b}) y dejamos el denominador ${d}: ${ans}.`
         });
       } else if (opType === 2) {
         const n1 = (i % 4) + 1, d1 = (i % 4) + 2;
@@ -471,7 +499,8 @@
           title: `Multiplica: (${n1}/${d1}) x (${n2}/${d2})`,
           options: uniqueOptions(ans, [`${n1 + n2}/${d1 + d2}`, `${n1 * d2}/${d1 * n2}`, `${n1 * n2}/${d1}`]),
           correct: ans,
-          hint: "Multiplica numerador x numerador y denominador x denominador."
+          hint: "Multiplica numerador x numerador y denominador x denominador.",
+          explanation: `Numerador: ${n1} x ${n2} = ${n1 * n2}. Denominador: ${d1} x ${d2} = ${d1 * d2} -> ${ans}.`
         });
       } else {
         const n1 = (i % 4) + 2, d1 = (i % 3) + 2;
@@ -482,7 +511,8 @@
           title: `Divide en cruz: (${n1}/${d1}) : (${n2}/${d2})`,
           options: uniqueOptions(ans, [`${n1 * n2}/${d1 * d2}`, `${n1 + n2}/${d1 + d2}`, `${d1 * n2}/${n1 * d2}`]),
           correct: ans,
-          hint: `Multiplica ${n1} x ${d2} arriba y ${d1} x ${n2} abajo.`
+          hint: `Multiplica ${n1} x ${d2} arriba y ${d1} x ${n2} abajo.`,
+          explanation: `Multiplicamos en cruz: (${n1} x ${d2}) / (${d1} x ${n2}) = ${ans}.`
         });
       }
     }
@@ -492,22 +522,26 @@
       {
         title: (x) => `Un patio de ${x * x} baldosas tiene limpias 1/${x} de ellas. ¿Cuántas baldosas limpias hay?`,
         ans: (x) => String(x),
-        hint: (x) => `Calcula 1/${x} de ${x * x}.`
+        hint: (x) => `Calcula 1/${x} de ${x * x}.`,
+        explanation: (x) => `1/${x} de ${x * x} es ${x * x} : ${x} = ${x} baldosas limpias.`
       },
       {
         title: (x) => `En una clase de ${x * 4} estudiantes, 3/4 practican deporte. ¿Cuántos practican deporte?`,
         ans: (x) => String(x * 3),
-        hint: (x) => `Divide ${x * 4} entre 4 y multiplica por 3.`
+        hint: (x) => `Divide ${x * 4} entre 4 y multiplica por 3.`,
+        explanation: (x) => `3/4 de ${x * 4} = (${x * 4} : 4) x 3 = ${x} x 3 = ${x * 3} estudiantes.`
       },
       {
         title: (x) => `Se reparten ${x} litros de agua en botellas de 1/2 litro. ¿Cuántas botellas se llenan?`,
         ans: (x) => String(x * 2),
-        hint: (x) => `En cada litro caben 2 botellas de medio litro.`
+        hint: (x) => `En cada litro caben 2 botellas de medio litro.`,
+        explanation: (x) => `Cada litro llena 2 botellas de 1/2 L: ${x} x 2 = ${x * 2} botellas.`
       },
       {
         title: (x) => `De una cinta de ${x * 5} metros se cortan 2/5. ¿Cuántos metros se han cortado?`,
         ans: (x) => String(x * 2),
-        hint: (x) => `1/5 de ${x * 5} m es ${x} m; multiplica por 2.`
+        hint: (x) => `1/5 de ${x * 5} m es ${x} m; multiplica por 2.`,
+        explanation: (x) => `2/5 de ${x * 5} m = (${x * 5} : 5) x 2 = ${x} x 2 = ${x * 2} metros.`
       }
     ];
     for (let i = 0; i < 100; i++) {
@@ -519,7 +553,8 @@
         title: tmpl.title(x),
         options: uniqueOptions(ans, [String(Number(ans) + 2), String(Math.max(1, Number(ans) - 1)), String(x * 5)]),
         correct: ans,
-        hint: tmpl.hint(x)
+        hint: tmpl.hint(x),
+        explanation: tmpl.explanation(x)
       });
     }
 
@@ -533,6 +568,7 @@
 
     let soundOn = true;
     let challengeQuestions = [];
+    let mistakesLog = [];
     let currentIndex = 0;
     let currentScore = 0;
     let streak = 0;
@@ -662,6 +698,7 @@
       }
 
       challengeQuestions = batch.sort(() => Math.random() - 0.5);
+      mistakesLog = [];
       currentIndex = 0;
       currentScore = 0;
       streak = 0;
@@ -698,7 +735,7 @@
       opts.forEach(opt => {
         const btn = document.createElement('button');
         btn.innerText = opt;
-        btn.className = "p-2.5 sm:p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold transition bg-slate-50 border-slate-200 hover:border-teal-500 active:scale-[0.99]";
+        btn.className = "p-2.5 sm:p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold transition bg-slate-50 border-slate-200 hover:border-teal-500 active:scale-[0.99]";
         btn.onclick = () => selectOption(q, opt, btn);
         optsBox.appendChild(btn);
       });
@@ -717,11 +754,11 @@
       for (const btn of buttons) {
         btn.classList.add('disabled-options');
         if (btn.innerText === q.correct) {
-          btn.className = "p-2.5 sm:p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold bg-emerald-100 border-emerald-500 text-emerald-950 disabled-options";
+          btn.className = "p-2.5 sm:p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold bg-emerald-100 border-emerald-500 text-emerald-950 disabled-options";
         } else if (btn === selectedBtn) {
-          btn.className = "p-2.5 sm:p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold bg-rose-100 border-rose-500 text-rose-950 disabled-options";
+          btn.className = "p-2.5 sm:p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold bg-rose-100 border-rose-500 text-rose-950 disabled-options";
         } else {
-          btn.className = "p-2.5 sm:p-3.5 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold bg-slate-50 border-slate-100 text-slate-400 opacity-60 disabled-options";
+          btn.className = "p-2.5 sm:p-3 rounded-xl border-2 text-left text-xs sm:text-sm font-semibold bg-slate-50 border-slate-100 text-slate-400 opacity-60 disabled-options";
         }
       }
 
@@ -732,6 +769,12 @@
         playSound('correct');
       } else {
         streak = 0;
+        mistakesLog.push({
+          title: q.title,
+          chosen: opt,
+          correct: q.correct,
+          explanation: q.explanation
+        });
         playSound('error');
       }
 
@@ -745,8 +788,13 @@
 
       const fb = document.getElementById('q-feedback');
       fb.classList.remove('hidden');
-      fb.className = `text-xs sm:text-sm font-bold truncate flex-1 ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`;
-      fb.innerText = isCorrect ? "¡Correcto!" : `Correcta: ${q.correct}`;
+      if (isCorrect) {
+        fb.className = "text-xs sm:text-sm font-bold text-emerald-700 flex-1";
+        fb.innerText = "¡Correcto!";
+      } else {
+        fb.className = "text-[11px] sm:text-xs font-semibold text-rose-800 bg-rose-50 border border-rose-200 rounded-lg p-1.5 flex-1";
+        fb.innerText = `Correcta: ${q.correct}. ${q.explanation}`;
+      }
 
       document.getElementById('live-score').innerText = `${currentScore} / ${currentIndex + 1}`;
       document.getElementById('next-btn').classList.remove('hidden');
@@ -777,6 +825,26 @@
         medal.innerText = "MEDALLA DE BRONCE";
       } else {
         medal.innerText = "SIGUE PRACTICANDO";
+      }
+
+      const mistakesPanel = document.getElementById('mistakes-panel');
+      const mistakesList = document.getElementById('mistakes-list');
+      const perfectBanner = document.getElementById('perfect-banner');
+
+      if (mistakesLog.length > 0) {
+        mistakesPanel.classList.remove('hidden');
+        perfectBanner.classList.add('hidden');
+        document.getElementById('mistakes-count').innerText = mistakesLog.length;
+        mistakesList.innerHTML = mistakesLog.map((m, idx) => `
+          <div class="bg-white border border-rose-200 rounded-lg p-2 text-xs">
+            <p class="font-bold text-slate-800">${idx + 1}. ${m.title}</p>
+            <p class="text-rose-700 mt-0.5">Tu respuesta: <span class="font-semibold">${m.chosen}</span> · Correcta: <span class="font-bold text-emerald-700">${m.correct}</span></p>
+            <p class="text-slate-600 mt-0.5">${m.explanation}</p>
+          </div>
+        `).join('');
+      } else {
+        mistakesPanel.classList.add('hidden');
+        perfectBanner.classList.remove('hidden');
       }
     }
 
